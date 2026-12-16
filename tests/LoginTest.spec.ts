@@ -14,7 +14,7 @@ test('Add to Card', async ({ page }) => {
   await loginSauce.goTo();
   await loginSauce.login('standard_user', 'secret_sauce');
   await page.locator('[data-test="add-to-cart-sauce-labs-bike-light"]').click();
-  await page.locator('div').filter({ hasText: 'Swag Labs' }).nth(4).click();
+  await expect(page.locator('[data-test="shopping-cart-link"]')).toHaveText('1');
   await page.getByRole('button', { name: 'Open Menu' }).click();
   await page.locator('[data-test="logout-sidebar-link"]').click();
 });

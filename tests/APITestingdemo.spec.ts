@@ -11,30 +11,36 @@ await expect(loginResponse.ok()).toBeTruthy();
 
 const loginResponseJson = await loginResponse.json();
 token = loginResponseJson.token;
-console.log('Login successful, token:', token);
+console.log('Login successful');
 
     
 
 });
 test('API login test', async ({page}) => {
 
-    page.addInitScript(value=>
+    await page.addInitScript(value=>
     {
         window.localStorage.setItem('token', value);
     }
     , token);
     await page.goto('https://rahulshettyacademy.com/client');
-    await page.pause();
+    if (!process.env.CI) await page.pause();
    //await page.waitForLoadState('networkidle');
    await page.locator(".card-body b").first().waitFor();
    
-   await page.locator(".card-body").filter({hasText:"ZARA COAT 3"})
-   .getByRole("button",{name:"Add to Cart"}).click();
+   const [addToCartResponse] = await Promise.all([
+     page.waitForResponse(response =>
+       response.url().includes('/api/ecom/user/add-to-cart') &&
+       response.request().method() === 'POST'
+     ),
+     page.locator(".card-body").filter({hasText:"ZARA COAT 3"})
+       .getByRole("button",{name:"Add to Cart"}).click(),
+   ]);
+   expect(addToCartResponse.ok()).toBeTruthy();
 
    await page.getByRole("listitem").getByRole('button',{name:"Cart"}).click();
 
    //await page.pause();
-   await page.locator("div li").first().waitFor();
    await expect(page.getByText("ZARA COAT 3")).toBeVisible();
 
    await page.getByRole("button",{name :"Checkout"}).click();
